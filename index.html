@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hitung Mundur 2026</title>
+    <style>
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-blue: #00ffff;
+            --neon-yellow: #ffff00;
+            --neon-green: #00ff00;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body, html {
+            width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: 'Arial Black', sans-serif;
+            color: white;
+            /* Background awal */
+            background: #000;
+            transition: background 3s ease-in-out;
+        }
+
+        /* Background Layer untuk Ganti Warna */
+        #dynamic-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: linear-gradient(45deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        canvas {
+            position: fixed; top: 0; left: 0;
+            z-index: -1; pointer-events: none;
+        }
+
+        .container {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 100vh; text-align: center;
+            z-index: 10; position: relative;
+        }
+
+        /* Glassmorphism Panel */
+        .main-panel {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px; border-radius: 30px;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 30px var(--neon-blue), inset 0 0 15px rgba(0,242,255,0.2);
+            backdrop-filter: blur(10px);
+            max-width: 90%;
+            animation: float 4s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        #full-date {
+            font-size: 1.2rem; color: var(--neon-yellow);
+            margin-bottom: 10px; text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 8vw, 4.5rem);
+            margin: 10px 0;
+            background: linear-gradient(to bottom, #fff, var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px var(--neon-pink));
+        }
+
+        /* Countdown Boxes */
+        .countdown-wrapper {
+            display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .box {
+            background: rgba(255,255,255,0.1);
+            padding: 15px; border-radius: 15px;
+            min-width: 85px; border: 2px solid #fff;
+            transition: 0.1s;
+        }
+
+        .box.tick {
+            transform: scale(1.1);
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 20px var(--neon-yellow);
+        }
+
+        .box span { font-size: 2.5rem; display: block; font-weight: bold; }
+        .box label { font-size: 0.7rem; color: #ccc; text-transform: uppercase; }
+
+        /* Doa Running Text */
+        .doa-wall {
+            position: fixed; bottom: 0; width: 100%;
+            background: rgba(0,0,0,0.9);
+            border-top: 3px solid var(--neon-yellow);
+            padding: 12px 0; overflow: hidden;
+        }
+
+        .doa-track {
+            display: inline-block; white-space: nowrap;
+            animation: marquee 25s linear infinite;
+            font-size: 1.5rem; font-weight: bold; color: var(--neon-green);
+        }
+
+        @keyframes marquee {
+            from { transform: translateX(100%); }
+            to { transform: translateX(-100%); }
+        }
+
+        /* Pernak pernik melayang */
+        .ornament {
+            position: absolute; pointer-events: none; z-index: 5;
+            font-size: 2rem; filter: drop-shadow(0 0 5px white);
+        }
+
+        .celebrate-btn {
+            margin-top: 25px; padding: 10px 20px;
+            background: var(--neon-pink); border: none;
+            color: white; border-radius: 50px; cursor: pointer;
+            font-weight: bold; font-family: inherit;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,0,255,0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255,0,255,0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,0,255,0); }
+        }
+    </style>
+</head>
+<body onclick="startParty()">
+
+    <div id="dynamic-bg"></div>
+    <canvas id="fireCanvas"></canvas>
+
+    <div class="container">
+        <div class="main-panel">
+            <div id="full-date">MEMUAT DATA...</div>
+            <h1 id="title">MENUJU 2026</h1>
+
+            <div class="countdown-wrapper">
+                <div class="box"><span id="days">00</span><label>Hari</label></div>
+                <div class="box"><span id="hours">00</span><label>Jam</label></div>
+                <div class="box"><span id="minutes">00</span><label>Menit</label></div>
+                <div class="box" id="sec-box"><span id="seconds">00</span><label>Detik</label></div>
+            </div>
+
+            <button class="celebrate-btn">🔊 KLIK UNTUK SUARA & PARTY</button>
+        </div>
+    </div>
+
+    <div class="doa-wall">
+        <div class="doa-track">
+            ✨ SEMOGA 2026 REJEKI LANCAR JAYA ✨ SEHAT SELALU ✨ KELUARGA BAHAGIA ✨ KERJAAN GACOR ✨ CICILAN LUNAS ✨ JAUH DARI MARABAHAYA ✨ MAKIN SUKSES ✨ AMIN YRA ✨
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('fireCanvas');
+        const ctx = canvas.getContext('2d');
+        const colors = ['#ff00ff', '#00ffff', '#ffff00', '#00ff00', '#ff0000', '#ffffff'];
+        let particles = [];
+        let audioStarted = false;
+
+        // 1. Audio System (Beep)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playBeep(f, d) {
+            if(!audioStarted) return;
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.frequency.value = f;
+            g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+            osc.start(); osc.stop(audioCtx.currentTime + d);
+        }
+
+        function startParty() {
+            audioCtx.resume();
+            audioStarted = true;
+            createFirework(event.clientX, event.clientY);
+        }
+
+        // 2. Firework System
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.v = { x: (Math.random()-0.5)*12, y: (Math.random()-0.5)*12 };
+                this.a = 1;
+            }
+            draw() {
+                ctx.globalAlpha = this.a;
+                ctx.fillStyle = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI*2); ctx.fill();
+            }
+            update() {
+                this.x += this.v.x; this.y += this.v.y; this.v.y += 0.1; this.a -= 0.015;
+            }
+        }
+
+        function createFirework(x, y) {
+            for(let i=0; i<40; i++) particles.push(new Particle(x, y, colors[Math.floor(Math.random()*colors.length)]));
+            playBeep(200, 0.5);
+        }
+
+        // 3. Time Engine
+        function updateTime() {
+            const now = new Date();
+            const target = new Date('January 1, 2026 00:00:00');
+            const diff = target - now;
+
+            // Full Date Info
+            const opt = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            document.getElementById('full-date').innerText = now.toLocaleDateString('id-ID', opt);
+
+            if (diff > 0) {
+                const s = Math.floor((diff % 60000) / 1000);
+                document.getElementById('days').innerText = Math.floor(diff / 86400000);
+                document.getElementById('hours').innerText = Math.floor((diff % 86400000) / 3600000);
+                document.getElementById('minutes').innerText = Math.floor((diff % 3600000) / 60000);
+                document.getElementById('seconds').innerText = s;
+
+                // Beep per detik
+                playBeep(s === 0 ? 1000 : 500, 0.1);
+                
+                // Visual Shake
+                const secBox = document.getElementById('sec-box');
+                secBox.classList.add('tick');
+                setTimeout(() => secBox.classList.remove('tick'), 200);
+
+                // Ganti Warna Border Panel tiap detik
+                document.querySelector('.main-panel').style.borderColor = colors[s % colors.length];
+                document.querySelector('.main-panel').style.boxShadow = `0 0 30px ${colors[s % colors.length]}`;
+            } else {
+                document.getElementById('title').innerText = "HAPPY NEW YEAR 2026!";
+                if(Math.random() < 0.2) createFirework(Math.random()*canvas.width, Math.random()*canvas.height);
+            }
+        }
+
+        // 4. Pernak-pernik (Floating)
+        function spawnOrnaments() {
+            const icons = ['❄', '✨', '🎈', '🎊', '⭐'];
+            for(let i=0; i<15; i++) {
+                const span = document.createElement('span');
+                span.className = 'ornament';
+                span.innerText = icons[Math.floor(Math.random()*icons.length)];
+                span.style.left = Math.random()*100 + 'vw';
+                span.style.top = Math.random()*100 + 'vh';
+                span.style.color = colors[Math.floor(Math.random()*colors.length)];
+                document.body.appendChild(span);
+                
+                let x = Math.random()*2 - 1, y = Math.random()*2 - 1;
+                setInterval(() => {
+                    let top = parseFloat(span.style.top);
+                    let left = parseFloat(span.style.left);
+                    if(top < 0 || top > 100) y *= -1;
+                    if(left < 0 || left > 100) x *= -1;
+                    span.style.top = (top + y*0.1) + 'vh';
+                    span.style.left = (left + x*0.1) + 'vw';
+                }, 30);
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.fillRect(0,0,canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                if(p.a <= 0) particles.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+        window.dispatchEvent(new Event('resize'));
+        setInterval(updateTime, 1000);
+        spawnOrnaments();
+        animate();
+    </script>
+</body>
+</html>
